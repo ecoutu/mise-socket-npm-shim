@@ -66,6 +66,31 @@ mise install socket-npm-shim
   `SOCKET_NPM_SHIM_LINK` before install.
 - Nothing is downloaded — the shim is generated locally from your active node.
 
+## Releasing
+
+Releases are automated with [semantic-release](https://semantic-release.gitbook.io/).
+On every push to `main`, the `Release` GitHub Actions workflow lints the shell hooks
+(`shellcheck`) and — based on the [Conventional Commits](https://www.conventionalcommits.org/)
+in the new commits — determines the next version, then:
+
+- creates a GitHub release with generated notes,
+- updates `CHANGELOG.md`,
+- writes the version to `VERSION` (which `bin/list-all` reports to mise), and
+- commits and tags the release.
+
+Commit messages drive the bump (`fix:` → patch, `feat:` → minor, `feat!:` /
+`BREAKING CHANGE:` → major). `chore:` / `docs:` / `ci:` produce no release. Nothing
+is published to npm — this is a git-cloned mise plugin, not an npm package.
+
+**Repository secret (optional):**
+
+- `GH_PAT` — a fine-grained PAT (Contents + Pull requests: read/write) owned by a
+  user in the `main` branch ruleset's bypass list. Only needed if you protect
+  `main`: the changelog/version commit is pushed to `main`, which the default
+  `GITHUB_TOKEN` (`github-actions[bot]`) cannot do on a protected branch (it is
+  rejected with `GH013`). If `main` is unprotected, the workflow falls back to the
+  built-in `GITHUB_TOKEN` automatically.
+
 ## License
 
 MIT

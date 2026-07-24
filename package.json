@@ -1,0 +1,21 @@
+{
+  "name": "mise-socket-npm-shim",
+  "version": "0.0.0-managed-by-semantic-release",
+  "description": "mise/asdf plugin: node-runnable npm shim so 'socket npm' works under mise",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ecoutu/mise-socket-npm-shim.git"
+  },
+  "homepage": "https://github.com/ecoutu/mise-socket-npm-shim#readme",
+  "bugs": {
+    "url": "https://github.com/ecoutu/mise-socket-npm-shim/issues"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/git": "^10.0.1",
+    "semantic-release": "^25.0.5"
+  }
+}

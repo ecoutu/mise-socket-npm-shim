@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# semantic-release needs to push the changelog/tag and create the GitHub release.
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+# Never run two releases against the same ref at once.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so semantic-release can read tags/commits.
+          fetch-depth: 0
+          # semantic-release manages its own auth via GH_TOKEN/GITHUB_TOKEN.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint shell hooks
+        # shellcheck ships preinstalled on ubuntu-latest runners.
+        run: shellcheck bin/list-all bin/download bin/install
+
+      - name: Release
+        env:
+          # @semantic-release/git pushes the changelog/version commit back to main.
+          # If main is protected, the default GITHUB_TOKEN (github-actions[bot]) is
+          # not a ruleset bypass actor and gets GH013-rejected — set GH_PAT to a
+          # fine-grained PAT owned by a bypass actor. semantic-release resolves
+          # GH_TOKEN || GITHUB_TOKEN, and GHA's `||` falls back to GITHUB_TOKEN when
+          # GH_PAT is unset, so this works whether or not main is protected.
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release

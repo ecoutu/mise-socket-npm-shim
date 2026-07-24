@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The shim carries no upstream artifact to version — it is generated at install
-# time from whatever node mise has active. A single logical version is enough for
-# `mise use socket-npm-shim@latest`; bump it when the install logic changes.
-echo "1.0.0"
+# The shim carries no upstream artifact to version — the single logical version is
+# whatever semantic-release last cut, written to VERSION on release. Read it here so
+# `mise ls-remote` / `@latest` reflect the current release without depending on node.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if [ -f "$here/VERSION" ]; then
+  cat "$here/VERSION"
+else
+  echo "1.0.0"
+fi
