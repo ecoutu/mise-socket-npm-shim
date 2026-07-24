@@ -19,14 +19,16 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Actions pinned to a commit SHA (supply-chain hardening); the trailing
+      # comment tracks the human-readable tag for dependabot/renovate.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history so semantic-release can read tags/commits.
           fetch-depth: 0
           # semantic-release manages its own auth via GH_TOKEN/GITHUB_TOKEN.
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
           cache: npm
