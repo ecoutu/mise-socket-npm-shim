@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Generates node-runnable `npm`/`npx` shims for socket-cli under mise.
+#
+# Why: socket-cli scans your dependency tree by spawning `node --require <inject>
+# <resolved-npm-bin>`. mise ships `npm` as a bash reshim wrapper (not npm-cli.js),
+# so node tries to parse bash and dies with "Unexpected identifier 'pipefail'".
+# These shims are symlinks straight to npm-cli.js / npx-cli.js, which node CAN run
+# and which socket realpaths back into the mise node tree (so it still finds the
+# npm install dir automatically). See README.md for the full root cause.
+#
+# The shims live in <install>/shim (NOT <install>/bin) on purpose: keeping them off
+# mise's activated PATH means your shell alias decides when they win, so mise's own
+# reshim wrapper stays the global npm for everything else.
+
+install_path="${ASDF_INSTALL_PATH:?ASDF_INSTALL_PATH not set}"
+shim_dir="$install_path/shim"
+
+node_bin="$(mise which node 2>/dev/null || true)"
+if [ -z "$node_bin" ]; then
+  echo "socket-npm-shim: could not resolve node via 'mise which node'." >&2
+  echo "  Install one first, e.g. 'mise use -g node@lts', then retry." >&2
+  exit 1
+fi
+
+# Strip the trailing /bin/node to get the node prefix, PRESERVING any mise version
+# alias in the path (e.g. .../installs/node/lts) so the shim follows patch upgrades
+# without a reinstall. Falls back gracefully to a concrete version dir.
+node_prefix="${node_bin%/bin/node}"
+npm_bin="$node_prefix/lib/node_modules/npm/bin"
+npm_cli="$npm_bin/npm-cli.js"
+npx_cli="$npm_bin/npx-cli.js"
+
+for f in "$npm_cli" "$npx_cli"; do
+  if [ ! -e "$f" ]; then
+    echo "socket-npm-shim: expected npm CLI at '$f' but it is missing." >&2
+    exit 1
+  fi
+done
+
+mkdir -p "$shim_dir"
+ln -sfn "$npm_cli" "$shim_dir/npm"
+ln -sfn "$npx_cli" "$shim_dir/npx"
+
+# Stable, version-independent path your shell alias references. Override with
+# SOCKET_NPM_SHIM_LINK. If a real directory already sits there (e.g. a hand-made
+# shim), replace it with the managed symlink.
+link="${SOCKET_NPM_SHIM_LINK:-$HOME/.local/share/socket-npm-shim}"
+mkdir -p "$(dirname "$link")"
+[ -L "$link" ] || rm -rf "$link"
+ln -sfn "$shim_dir" "$link"
+
+echo "socket-npm-shim: npm -> $npm_cli"
+echo "socket-npm-shim: npx -> $npx_cli"
+echo "socket-npm-shim: stable path -> $link"
+echo
+echo "Add to your shell rc (once):"
+echo "  alias npm='PATH=\"$link:\$PATH\" socket npm'"
+echo "  alias npx='PATH=\"$link:\$PATH\" socket npx'"

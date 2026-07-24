@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Nothing to fetch: the shim is generated locally at install time from the active
+# node's npm CLI. This hook exists only to satisfy the asdf download/install split.
+mkdir -p "${ASDF_DOWNLOAD_PATH:?ASDF_DOWNLOAD_PATH not set}"

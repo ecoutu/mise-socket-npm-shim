@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The shim carries no upstream artifact to version — it is generated at install
+# time from whatever node mise has active. A single logical version is enough for
+# `mise use socket-npm-shim@latest`; bump it when the install logic changes.
+echo "1.0.0"
