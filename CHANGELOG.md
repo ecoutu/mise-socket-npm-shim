@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/ecoutu/mise-socket-npm-shim/compare/v1.0.0...v1.1.0) (2026-07-24)
+
+
+### Features
+
+* **install:** warn when socket-cli is missing from PATH ([f5752ce](https://github.com/ecoutu/mise-socket-npm-shim/commit/f5752ce9031155bb6dfba9d1ab6e8e15511fe1b8))
+
 # 1.0.0 (2026-07-24)
 
 
