@@ -54,6 +54,13 @@ ln -sfn "$shim_dir" "$link"
 echo "socket-npm-shim: npm -> $npm_cli"
 echo "socket-npm-shim: npx -> $npx_cli"
 echo "socket-npm-shim: stable path -> $link"
+
+# The shim only matters when routed through socket-cli. Warn (don't fail) if it is
+# missing, so the shell alias below has something to wrap.
+if ! command -v socket >/dev/null 2>&1; then
+  echo "socket-npm-shim: WARNING: 'socket' not found on PATH — install socket-cli" >&2
+  echo "  (e.g. 'mise use -g npm:socket') for the alias below to do anything." >&2
+fi
 echo
 echo "Add to your shell rc (once):"
 echo "  alias npm='PATH=\"$link:\$PATH\" socket npm'"
